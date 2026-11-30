@@ -3,7 +3,11 @@
 version: 2
 
 updates:
-    - cooldown:
+    - commit-message:
+          include: scope
+          prefix: build
+
+      cooldown:
           default-days: 14
 
       directories:
@@ -27,7 +31,11 @@ updates:
           time: "20:00"
           timezone: Europe/London
 
-    - cooldown:
+    - commit-message:
+          include: scope
+          prefix: build
+
+      cooldown:
           default-days: 14
           semver-major-days: 30
           semver-minor-days: 14
