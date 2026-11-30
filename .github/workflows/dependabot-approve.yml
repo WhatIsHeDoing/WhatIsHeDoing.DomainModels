@@ -1,28 +1,37 @@
+name: Dependabot auto-approve
+
+# pull_request, not pull_request_target: the build runs Dependabot's code, so its
+# token stays read-only, and only the approve job, which runs no code from the pull
+# request, is granted write access. GitHub honours a permissions key that raises
+# the token on a pull_request event from Dependabot.
 # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#automatically-approving-a-pull-request
+on: pull_request
+
+permissions:
+    contents: read
+
 env:
     CI: 1
 
 jobs:
-    dependabot:
+    ci:
         if: github.event.pull_request.user.login == 'dependabot[bot]'
         runs-on: ubuntu-24.04
+        timeout-minutes: 20
 
         steps:
-            - name: Fetch the Dependabot metadata
-              uses: dependabot/fetch-metadata@v3.1.0
-              with:
-                  github-token: "${{ secrets.GITHUB_TOKEN }}"
-
             - name: Check out the repo
-              uses: actions/checkout@v7.0.1
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
             - name: Set up .NET
-              uses: actions/setup-dotnet@v6.0.0
+              uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
               with:
                   dotnet-version: "10.0.x"
 
             - name: Cache NuGet packages
-              uses: actions/cache@v6.1.0
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.nuget/packages
                   key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
@@ -40,20 +49,20 @@ jobs:
             - name: Pack the project
               run: dotnet pack --configuration Release --no-restore --output ${{ github.workspace }}/nuget
 
-            - env:
-                  GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
-                  PR_URL: ${{github.event.pull_request.html_url}}
-              name: Approve the Dependabot PR
-              run: gh pr review --approve "$PR_URL"
+    approve:
+        needs: ci
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: write
+            pull-requests: write
 
-            - env:
-                  GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
-                  PR_URL: ${{github.event.pull_request.html_url}}
-              name: Merge and delete the branch
-              run: gh pr merge --squash --delete-branch "$PR_URL"
-
-name: Dependabot auto-approve
-on: pull_request
-permissions:
-    contents: write
-    pull-requests: write
+        steps:
+            - name: Approve and merge the Dependabot PR
+              run: |
+                  gh pr review --approve "$PR_URL"
+                  gh pr merge --squash --delete-branch "$PR_URL"
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  PR_URL: ${{ github.event.pull_request.html_url }}

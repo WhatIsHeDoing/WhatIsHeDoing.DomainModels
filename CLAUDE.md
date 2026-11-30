@@ -26,7 +26,8 @@ just coverage     # run tests + produce coverage.xml (Cobertura)
 just build_release
 just test_release
 just pack         # produce .nupkg in ./nuget/
-just ci           # build_release + test_release + pack
+just lint-actions # actionlint + zizmor + pinact (needs all three from Homebrew)
+just ci           # lint-actions + build_release + test_release + pack
 just api          # run the demo API (Swagger UI at http://localhost:5xxx)
 just outdated     # upgrade all NuGet packages
 just upgrade      # interactive framework upgrade via upgrade-assistant

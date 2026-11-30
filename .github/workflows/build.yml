@@ -13,27 +13,25 @@ on:
 
     workflow_dispatch:
 
+permissions:
+    contents: read
+
 jobs:
     build:
         if: github.actor != 'dependabot[bot]'
         runs-on: ubuntu-24.04
+        timeout-minutes: 20
         steps:
             - name: Check out the repo
-              uses: actions/checkout@v7.0.1
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
+                  persist-credentials: false
 
             - name: Set up .NET
-              uses: actions/setup-dotnet@v6.0.0
+              uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
               with:
                   dotnet-version: "10.0.x"
-
-            - name: Cache NuGet packages
-              uses: actions/cache@v6.1.0
-              with:
-                  path: ~/.nuget/packages
-                  key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
-                  restore-keys: ${{ runner.os }}-nuget-
 
             - name: Restore dependencies
               run: dotnet restore --locked-mode && dotnet tool restore
