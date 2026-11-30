@@ -24,5 +24,7 @@ useGitignore: true
 words:
     - deserialise
     - deserialised
+    - pinact
     - serialiser
     - swashbuckle
+    - zizmor
