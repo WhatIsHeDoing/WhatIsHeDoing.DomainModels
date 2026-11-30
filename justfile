@@ -3,7 +3,7 @@ default:
     @just --choose
 
 # 🚀 Runs a full CI build.
-ci: build_release test_release pack
+ci: lint-actions build_release test_release pack
 
 # 🛜 Installs dependencies.
 restore:
@@ -54,6 +54,13 @@ format:
 # 🔍 Checks for code style issues without making changes.
 check-format:
     dotnet format style --verify-no-changes
+
+# 🔍 Lints the GitHub Actions workflows. Needs actionlint, zizmor and pinact from Homebrew.
+[group("lint")]
+lint-actions:
+    actionlint
+    zizmor --no-progress .github/workflows/
+    pinact run --fix=false --no-api
 
 # ⬆️ Upgrades all library dependencies.
 outdated:

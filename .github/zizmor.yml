@@ -1,0 +1,6 @@
+rules:
+    use-trusted-publishing:
+        ignore:
+            # Trusted publishing needs a policy created on nuget.org first, so the
+            # push keeps its API key until the owner sets that policy up.
+            - build.yml
